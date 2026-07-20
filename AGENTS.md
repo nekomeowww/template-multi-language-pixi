@@ -40,7 +40,9 @@ test -z "$(git ls-files --others --exclude-standard -- apis/sdk)"
 
 Commit, stash, or back up existing generated work before that cleanup so the worktree is recoverable if generation fails. CI implements the same sequence in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
-## Skills and optional Torch
+## Skills
+
+- [`.agents/skills/use-docker-buildx-for-building/SKILL.md`](.agents/skills/use-docker-buildx-for-building/SKILL.md) defines the evidence-driven Docker Buildx build, load, and smoke-check workflow. Read it before building or validating a repository component image.
 
 Torch is optional and must remain absent from the default manifests and lockfile.
 

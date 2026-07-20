@@ -85,12 +85,16 @@ apis/sdk/python/  generated Python SDK and distribution metadata
 cmd/              Go commands
 internal/         handwritten Go packages
 python/worker/    handwritten Python worker distribution
-.agents/skills/   Pixi and optional Torch guidance
+.agents/skills/   Pixi, Docker Buildx, and optional Torch guidance
 .github/          cross-platform checks and generated-code drift gate
 .vscode/          shared editor recommendations
 ```
 
 For editor ownership, recommended extensions, and interpreter selection, see the [VS Code setup guide](.vscode/README.md).
+
+## Docker image builds
+
+This template does not prescribe a Dockerfile. When a repository created from it adds one, use [`$use-docker-buildx-for-building`](.agents/skills/use-docker-buildx-for-building/SKILL.md) to inspect the repository and derive the Dockerfile, build context, image identity, explicit target platform, loaded image, and bounded runtime smoke check instead of guessing those values.
 
 ## Optional Torch setup
 
