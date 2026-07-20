@@ -1,0 +1,79 @@
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Go and Buf
+        # setup-toolchain v0.6.4 fetches the proto installer from moonrepo/moon's
+        # master branch at runtime; the action and requested proto version are pinned.
+        uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        with:
+          proto-version: 0.58.2
+          auto-install: true
+          cache: true
+      - name: Set up Pixi
+        uses: prefix-dev/setup-pixi@a09b6247153796b190642a2b53fac4241043cf6f # v0.10.0
+        with:
+          pixi-version: v0.73.0
+          cache: true
+          cache-write: "${{ github.event_name == 'push' && github.ref_name == 'main' }}"
+          locked: true
+      - name: Check Python workspace
+        run: pixi run --locked check
+      - name: Test Go workspace
+        run: go test ./...
+      - name: Vet Go workspace
+        run: go vet ./...
+      - name: Lint Protobuf contracts
+        run: buf lint
+
+  generated:
+    name: Check generated SDK drift
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Go and Buf
+        # See the bootstrap trust-boundary note in the check job above.
+        uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        with:
+          proto-version: 0.58.2
+          auto-install: true
+          cache: true
+      - name: Remove generated SDK sources
+        shell: bash
+        run: |
+          find apis/sdk/go -type f -name '*.pb.go' -delete
+          find apis/sdk/python/src -type f \( \
+            -name '*_pb2.py' -o \
+            -name '*_pb2.pyi' -o \
+            -name '*_pb2_grpc.py' \
+          \) -delete
+      - name: Regenerate SDKs
+        run: buf generate
+      - name: Reject generated SDK drift
+        shell: bash
+        run: |
+          git diff --exit-code -- apis/sdk
+          test -z "$(git ls-files --others --exclude-standard -- apis/sdk)"
