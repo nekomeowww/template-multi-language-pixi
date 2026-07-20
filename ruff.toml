@@ -1,6 +1,6 @@
 target-version = "py313"
 line-length = 120
-src = ["python/worker/src", "python/worker/tests"]
+src = ["python/worker/src", "python/worker/tests", "tests"]
 exclude = ["apis/sdk/python/src"]
 
 [lint]
