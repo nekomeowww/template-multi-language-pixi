@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package template.v1;
+
+option go_package = "github.com/nekomeowww/template-multi-language-pixi/apis/sdk/go/template/v1;templatev1";
+
+service EchoService {
+  rpc Echo(EchoRequest) returns (EchoResponse);
+}
+
+message EchoRequest {
+  string message = 1;
+}
+
+message EchoResponse {
+  string message = 1;
+}

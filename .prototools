@@ -1,0 +1,5 @@
+go = "1.26.5"
+buf = "1.72.0"
+
+[plugins.tools]
+buf = "https://raw.githubusercontent.com/stk0vrfl0w/proto-toml-plugins/588426b61f2518037ac6506ab20072b8f67310b3/plugins/buf.toml"
