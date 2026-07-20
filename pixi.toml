@@ -1,0 +1,32 @@
+[workspace]
+name = "template-multi-language-pixi"
+version = "0.1.0"
+description = "A Go, Python, and Protobuf template with Pixi for Python"
+authors = ["Neko Ayaka"]
+channels = ["conda-forge"]
+platforms = ["linux-64", "win-64", "osx-arm64"]
+requires-pixi = ">=0.71,<1"
+
+[tasks]
+format = "ruff format ."
+format-check = "ruff format --check ."
+lint = "ruff check ."
+lint-fix = "ruff check --fix ."
+typecheck = "ty check"
+test = "pytest python/worker/tests"
+build-worker = "python -m build python/worker"
+build-sdk = "python -m build apis/sdk/python"
+build = { depends-on = ["build-worker", "build-sdk"] }
+check = { depends-on = ["format-check", "lint", "typecheck", "test", "build"] }
+
+[dependencies]
+python = "3.13.*"
+hatchling = ">=1.31,<2"
+python-build = ">=1.5,<2"
+pytest = ">=9.1,<10"
+ruff = ">=0.15.22,<0.16"
+ty = ">=0.0.61,<0.1"
+
+[pypi-dependencies]
+template-apis = { path = "apis/sdk/python", editable = true }
+python-worker = { path = "python/worker", editable = true }

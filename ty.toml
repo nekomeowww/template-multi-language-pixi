@@ -1,0 +1,7 @@
+[environment]
+python-version = "3.13"
+root = ["python/worker/src", "python/worker/tests"]
+
+[src]
+include = ["python/worker/src", "python/worker/tests"]
+exclude = ["apis/sdk/python/src"]
